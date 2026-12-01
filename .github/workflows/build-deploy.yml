@@ -23,7 +23,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN || vars.AWS_ROLE_ARN }}
-          aws-region: ${{ secrets.AWS_REGION || vars.AWS_REGION || 'us-east-1' }}
+          aws-region: ${{ secrets.AWS_REGION || vars.AWS_REGION || 'us-east-2' }}
 
       - name: Autenticar Docker con ECR
         uses: aws-actions/amazon-ecr-login@v2
@@ -118,7 +118,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN || vars.AWS_ROLE_ARN }}
-          aws-region: ${{ secrets.AWS_REGION || vars.AWS_REGION || 'us-east-1' }}
+          aws-region: ${{ secrets.AWS_REGION || vars.AWS_REGION || 'us-east-2' }}
 
       - name: Escribir la versión en el artefacto
         run: |
@@ -157,6 +157,11 @@ jobs:
 
           echo "DEPLOYMENT_ID=${DEPLOYMENT_ID}" >> $GITHUB_ENV
           echo "Despliegue creado con ID: ${DEPLOYMENT_ID}"
+
+      - name: Esperar resultado del despliegue
+        run: |
+          aws deploy wait deployment-successful \
+            --deployment-id "${DEPLOYMENT_ID}"
 
       - name: Escribir summary del job (Despliegue On-Premise)
         if: always()
